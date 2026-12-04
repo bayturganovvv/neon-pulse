@@ -1,0 +1,69 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;
+  overscroll-behavior:none;background:#05060f;color:#fff;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;
+}
+canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block;touch-action:none}
+
+/* ---------- INSTALL GATE ---------- */
+#gate{
+  position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;
+  background:radial-gradient(circle at 30% 20%,#1a0b3a,transparent 55%),
+             radial-gradient(circle at 80% 90%,#05303a,transparent 55%),#05060f;
+  display:flex;justify-content:center;align-items:flex-start;padding:24px 16px;
+  animation:bg 8s ease-in-out infinite alternate;
+}
+@keyframes bg{to{filter:hue-rotate(40deg)}}
+.stage{perspective:900px;width:100%;max-width:420px;margin:auto}
+#card{
+  transform-style:preserve-3d;transition:transform .15s ease-out;
+  padding:26px 22px;border-radius:26px;text-align:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1.5px solid rgba(0,240,255,.55);
+  box-shadow:0 0 30px rgba(0,240,255,.35),0 0 70px rgba(255,43,214,.25),inset 0 0 30px rgba(0,240,255,.08);
+}
+.emblem{position:relative;width:130px;height:130px;margin:0 auto 14px;transform-style:preserve-3d;animation:spin 6s linear infinite}
+.emblem i{position:absolute;inset:0;border-radius:50%;border:5px solid #00f0ff;box-shadow:0 0 18px #00f0ff}
+.emblem i:nth-child(2){inset:14px;border-color:#ff2bd6;box-shadow:0 0 18px #ff2bd6;transform:rotateX(70deg)}
+.emblem i:nth-child(3){inset:28px;border-color:#fff;transform:rotateY(70deg);box-shadow:0 0 14px #fff}
+.emblem b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#fff;box-shadow:0 0 22px 6px #00f0ff;transform:translateZ(30px)}
+@keyframes spin{to{transform:rotateX(18deg) rotateY(360deg)}}
+h1{font-size:34px;letter-spacing:3px;font-weight:900}
+h1 span{color:#00f0ff;text-shadow:0 0 18px #00f0ff}
+.tag{color:#ff7ae9;margin:6px 0 16px;font-size:14px}
+ul{list-style:none;text-align:left;font-size:14px;line-height:1.45;color:#cfd6ff}
+li{padding:8px 10px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.05)}
+li b{color:#00f0ff}
+#install{
+  width:100%;margin-top:14px;padding:16px;border:0;border-radius:16px;cursor:pointer;
+  font-size:16px;font-weight:900;letter-spacing:1px;color:#05060f;
+  background:linear-gradient(90deg,#00f0ff,#ff2bd6);
+  box-shadow:0 0 26px rgba(0,240,255,.6);animation:pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse{50%{transform:scale(1.04);box-shadow:0 0 40px rgba(255,43,214,.7)}}
+#hint{margin-top:12px;font-size:13px;color:#ffd36b}
+#ios{margin-top:14px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:14px}
+.arrow{font-size:28px;color:#00f0ff;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.sh{color:#00f0ff;font-size:18px}
+.overlay{position:fixed;inset:0;z-index:5;background:rgba(5,6,15,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+.overlay[hidden],[hidden]{display:none!important}
+.ring{
+  width:150px;height:150px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(#00f0ff calc(var(--p)*1%),rgba(255,255,255,.1) 0);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);
+  filter:drop-shadow(0 0 14px #00f0ff);position:relative;
+}
+.ring span{position:absolute;color:#fff;font-weight:800;font-size:24px;-webkit-mask:none;mask:none}
+#done h2{font-size:34px;color:#00f0ff;text-shadow:0 0 18px #00f0ff}
+
+/* ---------- GAME OVERLAY ---------- */
+#over{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,6,15,.82);touch-action:manipulation}
+#over h2{font-size:36px;color:#ff2bd6;text-shadow:0 0 20px #ff2bd6;letter-spacing:2px}
+#over .big{font-size:64px;font-weight:900;color:#00f0ff;text-shadow:0 0 24px #00f0ff}
+#over p{color:#cfd6ff}
+#over button{width:230px;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;color:#05060f;background:linear-gradient(90deg,#00f0ff,#ff2bd6)}
+#over button.alt{background:transparent;color:#00f0ff;border:2px solid #00f0ff}
