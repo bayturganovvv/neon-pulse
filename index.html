@@ -18,7 +18,6 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body class="bg-[#07070D] text-[#EEF0FF] antialiased overflow-hidden select-none">
-<canvas id="bg3d" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
 <div id="app" class="relative z-10 mx-auto w-full max-w-[560px] overflow-hidden">
   <canvas id="game" class="absolute inset-0 w-full h-full block touch-none z-[1]" aria-label="Neon Pulse"></canvas>
@@ -70,7 +69,7 @@
           </div>
         </div>
 
-        <ol class="rules bg-[#0E0E1C]/65 border border-indigo-400/20 rounded-2xl px-4 py-2.5 pl-8 backdrop-blur-md">
+        <ol class="rules bg-[#0E0E1C]/90 border border-indigo-400/20 rounded-2xl px-4 py-2.5 pl-8">
           <li data-i18n="np.rule1">Neon nuqta halqa bo'ylab aylanadi — pushti zonaga kirganda bosing.</li>
           <li data-i18n="np.rule2">Har bir urish yo'nalishni teskari buradi, tezlashtiradi va zonani kichraytiradi.</li>
           <li data-i18n="np.rule3">Oq chiziqda PERFECT chiqadi va kombo ochko beradi!</li>
@@ -81,7 +80,7 @@
           <span id="menuDemoBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border border-cyan-400/40 bg-cyan-500/10 text-cyan-300"></span>
         </div>
 
-        <div id="menuLockedBox" hidden class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-center backdrop-blur-md">
+        <div id="menuLockedBox" hidden class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-center">
           <p class="text-sm font-bold text-amber-300" data-i18n="demo.endedTitle">1 martalik bepul demo tugadi</p>
           <p class="text-xs text-slate-300 mt-1" data-i18n="demo.endedDesc">Cheksiz va internetsiz o'ynash uchun ilovani yuklab oling.</p>
         </div>
@@ -122,7 +121,7 @@
           <div><b id="overPerfect">0</b><span data-i18n="over.perfect">Perfect</span></div>
         </div>
 
-        <div id="overLockedBox" hidden class="mt-2 rounded-2xl border border-amber-400/45 bg-amber-500/12 px-4 py-3 text-center backdrop-blur-md">
+        <div id="overLockedBox" hidden class="mt-2 rounded-2xl border border-amber-400/45 bg-amber-500/12 px-4 py-3 text-center">
           <p class="text-sm font-extrabold text-amber-300" data-i18n="demo.endedTitle">1 martalik bepul demo tugadi</p>
           <p class="text-xs text-slate-200 mt-1" data-i18n="demo.endedDesc">Cheksiz va internetsiz o'ynash uchun ilovani yuklab oling.</p>
         </div>
@@ -137,6 +136,39 @@
         <a id="btnOverHub" class="btn text border border-white/10 bg-white/5" hidden href="https://bayturganovvv.github.io/games/" data-i18n="btn.hub">Barcha o'yinlar</a>
         <button type="button" id="btnRestart" class="btn primary" data-i18n="btn.restart">Qayta urinish</button>
         <button type="button" id="btnOverInstallBig" hidden class="btn install-cta" data-i18n="demo.btnInstallNow">Yuklab olish / O'rnatish</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Play Market Download Screen (?download=1 or after 1x demo) -->
+  <section id="downloadScreen" class="screen z-20">
+    <div class="flex flex-col justify-between w-full max-w-[420px] h-full mx-auto gap-3">
+      <div class="flex items-center justify-between gap-2 shrink-0 pt-1">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+        </div>
+        <div class="online-pill" data-online-pill aria-live="polite">
+          <span class="online-dot"></span>
+          <span class="online-txt" data-online-text>...</span>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 flex flex-col justify-center items-center text-center gap-4 px-2">
+        <div class="w-24 h-24 rounded-3xl bg-[#0D1326] border border-pink-400/40 p-3 shadow-[0_0_32px_rgba(255,46,147,0.24)] grid place-items-center">
+          <svg viewBox="0 0 64 64" class="w-full h-full" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="rgba(25,242,255,.45)" stroke-width="5"/><path d="M48 16 A22 22 0 0 1 54 32" fill="none" stroke="#FF2E93" stroke-width="7" stroke-linecap="round"/><circle cx="14" cy="20" r="5" fill="#fff"/></svg>
+        </div>
+        <div>
+          <span id="dlBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold border border-sky-400/40 bg-sky-500/15 text-sky-200 mb-2" data-i18n="dl.badge">Alohida PWA Ilova</span>
+          <h2 class="text-2xl font-black tracking-tight">Neon Pulse</h2>
+          <p class="text-xs font-bold text-slate-300 mt-1">★ 4.8 · 34 KB · <span data-i18n="store.offline">Internetsiz</span></p>
+        </div>
+        <p id="dlDesc" class="text-sm text-slate-300 max-w-[320px] leading-relaxed" data-i18n="dl.readyDesc">Ilovani telefoningizga alohida yarlik qilib yuklab oling — internetsiz va cheksiz ishlaydi.</p>
+      </div>
+
+      <div class="actions shrink-0 flex flex-col gap-2 pt-1" data-snow-ledge>
+        <button type="button" id="btnDlDownload" class="btn install-cta" data-i18n="dl.btnDownload">Yuklab olish</button>
+        <button type="button" id="btnDlPlay" hidden class="btn primary" data-i18n="btn.play">O'ynash</button>
+        <a id="btnDlHub" class="btn text border border-white/10 bg-white/5" href="https://bayturganovvv.github.io/games/" data-i18n="btn.hub">Barcha o'yinlar</a>
       </div>
     </div>
   </section>
@@ -197,7 +229,6 @@
 </div>
 
 <noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:16px sans-serif">O'yin uchun JavaScript yoqilgan bo'lishi kerak.</p></noscript>
-<script src="./assets/bg3d.js"></script>
 <script src="./assets/snow.js"></script>
 <script src="./assets/presence.js"></script>
 <script src="./assets/demo-gate.js"></script>

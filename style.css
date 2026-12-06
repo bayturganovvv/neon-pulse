@@ -30,7 +30,10 @@ html, body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 80% 15%, rgba(255, 46, 147, 0.12), transparent 44%),
+    radial-gradient(circle at 20% 85%, rgba(25, 242, 255, 0.11), transparent 44%),
+    var(--bg);
   color: var(--ink);
   font-family: var(--font);
 }

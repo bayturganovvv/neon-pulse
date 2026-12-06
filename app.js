@@ -72,6 +72,8 @@ const body = document.body;
 
 const el = {
   menu: $('menu'), over: $('over'), pause: $('pause'),
+  downloadScreen: $('downloadScreen'), dlBadge: $('dlBadge'), dlDesc: $('dlDesc'),
+  btnDlDownload: $('btnDlDownload'), btnDlPlay: $('btnDlPlay'),
   installProg: $('installProg'), iosGuide: $('iosGuide'), manualGuide: $('manualGuide'), installed: $('installed'),
   hudBest: $('hudBest'), hudCombo: $('hudCombo'),
   menuBest: $('menuBest'), menuDemoBadge: $('menuDemoBadge'), menuLockedBox: $('menuLockedBox'),
@@ -151,10 +153,10 @@ function toast(msg) {
 }
 
 function showOnly(name) {
-  ['menu', 'over', 'pause', 'installProg', 'installed'].forEach((k) => {
-    if (k !== name) el[k].classList.remove('show');
+  ['menu', 'over', 'pause', 'installProg', 'installed', 'downloadScreen'].forEach((k) => {
+    if (k !== name && el[k]) el[k].classList.remove('show');
   });
-  if (name) el[name].classList.add('show');
+  if (name && el[name]) el[name].classList.add('show');
 }
 
 function refreshDemoGateUI() {
@@ -181,6 +183,22 @@ function refreshDemoGateUI() {
     el.btnPlay.hidden = true;
     el.btnMenuInstallBig.hidden = false;
     el.btnInstall.hidden = true;
+  }
+
+  if (el.dlBadge && el.dlDesc && el.btnDlDownload && el.btnDlPlay) {
+    if (standalone) {
+      el.dlBadge.textContent = T('dl.installedBadge');
+      el.dlBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold border border-emerald-400/50 bg-emerald-500/20 text-emerald-300 mb-2';
+      el.dlDesc.textContent = T('dl.installedDesc');
+      el.btnDlDownload.hidden = true;
+      el.btnDlPlay.hidden = false;
+    } else {
+      el.dlBadge.textContent = T('dl.badge');
+      el.dlBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-extrabold border border-sky-400/40 bg-sky-500/15 text-sky-200 mb-2';
+      el.dlDesc.textContent = T('dl.readyDesc');
+      el.btnDlDownload.hidden = false;
+      el.btnDlPlay.hidden = true;
+    }
   }
 
   if (standalone || canPlay) {
@@ -564,7 +582,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   el.installProg.classList.remove('show');
-  showOnly('installed');
+  if (!(el.downloadScreen && el.downloadScreen.classList.contains('show'))) {
+    showOnly('installed');
+  }
   refreshDemoGateUI();
 });
 try {
@@ -614,6 +634,8 @@ function triggerInstallFlow(skipConfirm) {
 onTap(el.btnInstall, () => triggerInstallFlow(false));
 onTap(el.btnMenuInstallBig, () => triggerInstallFlow(false));
 onTap(el.btnOverInstallBig, () => triggerInstallFlow(false));
+onTap(el.btnDlDownload, () => triggerInstallFlow(true));
+onTap(el.btnDlPlay, startRun);
 
 function boot() {
   resize();
@@ -631,8 +653,10 @@ function boot() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
-  if (/[?&]autoinstall=1/.test(location.search) && !isStandalone()) {
-    setTimeout(() => triggerInstallFlow(true), 250);
+  const wantDownload = /[?&](download|autoinstall)=1/.test(location.search);
+  const canPlay = window.DemoGate ? window.DemoGate.canPlay(GAME_ID) : true;
+  if (wantDownload || (!isStandalone() && !canPlay)) {
+    showOnly('downloadScreen');
   }
 }
 boot();

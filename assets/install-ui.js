@@ -239,7 +239,7 @@
       if (appId !== 'store' && curScope === 'store') {
         const baseTarget = (opts && opts.targetUrl) ? opts.targetUrl : ('./games/' + appId + '/index.html');
         const abs = new URL(baseTarget, location.href);
-        if (!abs.searchParams.has('autoinstall')) abs.searchParams.set('autoinstall', '1');
+        abs.searchParams.set('download', '1');
         const inStandalone = window.DemoGate && window.DemoGate.isStandalone && window.DemoGate.isStandalone();
         if (isAndroid() && (inStandalone || isInApp())) {
           const stripped = abs.href.replace(/^https?:\/\//, '');
