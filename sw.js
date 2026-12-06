@@ -1,5 +1,5 @@
 /* Neon Pulse — Mustaqil Oflayn Service Worker (Games o'chirilsa ham ishlaydi) */
-const CACHE = 'pulse-pwa-v3';
+const CACHE = 'pulse-pwa-v4';
 const ASSETS = [
   './',
   './index.html',

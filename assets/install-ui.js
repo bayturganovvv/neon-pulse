@@ -181,8 +181,18 @@
       acts.appendChild(a);
       copyLinkBtn(acts);
     } else {
-      d.querySelector('#piStatus').textContent = T('install.readyStep');
-      body.innerHTML = `
+      const isCustomTab = isAndroid() && /[?&]from_hub=1/.test(location.search);
+      d.querySelector('#piStatus').textContent = isCustomTab ? T('install.inAppStatus') : T('install.readyStep');
+      body.innerHTML = isCustomTab ? `
+        <div class="rounded-2xl border border-amber-400/40 bg-amber-500/12 p-3.5 space-y-2 text-xs text-slate-200">
+          <p class="font-bold text-amber-200">${T('install.ctHintTitle', { name: title })}</p>
+          <ol class="space-y-1.5 list-decimal pl-5">
+            <li>${T('install.ctStep1')}</li>
+            <li>${T('install.ctStep2')}</li>
+            <li>${T('install.ctStep3')}</li>
+          </ol>
+        </div>
+      ` : `
         <div class="rounded-2xl border border-sky-400/30 bg-sky-500/10 p-3.5 space-y-2 text-xs text-slate-200">
           <p class="font-bold text-sky-200">${T('install.chromeHintTitle', { name: title })}</p>
           <ol class="space-y-1.5 list-decimal pl-5">
@@ -223,8 +233,13 @@
 
     // Ask confirmation first ("Tasdiqlaysizmi? Ha, yuklab olish")
     d.querySelector('#piStatus').textContent = T('install.confirmStatus');
+    const inStandaloneNow = window.DemoGate && window.DemoGate.isStandalone && window.DemoGate.isStandalone();
+    const extraTip = (inStandaloneNow && isAndroid() && appId !== 'store')
+      ? `<p class="text-xs text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-2xl p-3 text-left">${T('install.externalTip')}</p>`
+      : '';
     d.querySelector('#piBody').innerHTML = `
       <p class="text-sm text-slate-200 text-center bg-white/5 border border-white/10 rounded-2xl p-3.5">${T('install.confirmQuestion', { name: title })}</p>
+      ${extraTip}
     `;
     const acts = d.querySelector('#piActions');
     acts.innerHTML = '';
@@ -234,22 +249,20 @@
     yes.className = 'w-full min-h-[52px] rounded-2xl font-black text-base text-[#05060A] bg-gradient-to-r from-[#38BDF8] via-[#8CFF3B] to-[#FDE047] shadow-[0_0_24px_rgba(56,189,248,0.4)]';
     yes.textContent = T('install.confirmYes');
     yes.onclick = () => {
-      // If installing an individual game/app from the Store hub, go to its own PWA scope!
       const curScope = window.DemoGate ? window.DemoGate.currentAppId : 'store';
-      if (appId !== 'store' && curScope === 'store') {
-        const baseTarget = (opts && opts.targetUrl) ? opts.targetUrl : ('./games/' + appId + '/index.html');
-        const abs = new URL(baseTarget, location.href);
-        abs.searchParams.set('download', '1');
-        const inStandalone = window.DemoGate && window.DemoGate.isStandalone && window.DemoGate.isStandalone();
-        if (isAndroid() && (inStandalone || isInApp())) {
-          const stripped = abs.href.replace(/^https?:\/\//, '');
-          location.href = 'intent://' + stripped + '#Intent;scheme=https;package=com.android.chrome;end';
-        } else {
-          location.href = abs.href;
-        }
+      if (appId !== 'store' && curScope === 'store' && opts && opts.targetUrl) {
+        const abs = new URL(opts.targetUrl, location.href);
+        if (!opts.skipDownloadParam) abs.searchParams.set('download', '1');
+        if (inStandaloneNow && isAndroid()) abs.searchParams.set('from_hub', '1');
+        location.href = abs.href;
         return;
       }
-      runDownloadAndPrompt(opts);
+      runDownloadAndPrompt({
+        appId,
+        title,
+        iconHtml: opts && opts.iconHtml,
+        onInstalled: opts && opts.onInstalled
+      });
     };
 
     const no = document.createElement('button');

@@ -6,20 +6,39 @@
 
   const COOKIE_PREFIX = 'ng_demo_v1_';
   const LS_PREFIX = 'ng_demo_used_';
-  const INST_PREFIX = 'ng_inst_v2_';
-  const OLD_INST_PREFIX = 'ng_installed_';
+  const INST_PREFIX = 'ng_inst_v4_';
+  const STALE_PREFIXES = ['ng_installed_', 'ng_inst_v2_', 'ng_inst_v3_'];
   const DB_NAME = 'ng_store_meta';
   const STORE_NAME = 'flags';
   const PWA_SESS_KEY = 'ng_pwa_session';
 
-  // Clear stale v1 test install flags once per device migration
+  // Clear ALL stale v1/v2/v3 install flags from localStorage, cookie & IndexedDB once
   try {
-    if (!localStorage.getItem('ng_migrated_v2')) {
+    if (!localStorage.getItem('ng_migrated_v4')) {
       ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
-        try { localStorage.removeItem(OLD_INST_PREFIX + id); } catch (e) {}
-        try { document.cookie = OLD_INST_PREFIX + id + '=; path=/; max-age=0'; } catch (e) {}
+        STALE_PREFIXES.forEach((pre) => {
+          try { localStorage.removeItem(pre + id); } catch (e) {}
+          try { document.cookie = pre + id + '=; path=/; max-age=0'; } catch (e) {}
+        });
       });
-      localStorage.setItem('ng_migrated_v2', '1');
+      localStorage.setItem('ng_migrated_v4', '1');
+      if ('indexedDB' in window) {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              if (db.objectStoreNames.contains(STORE_NAME)) {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const st = tx.objectStore(STORE_NAME);
+                ['store', 'slice', 'pulse', 'acoustic-airgap-pwa'].forEach((id) => {
+                  STALE_PREFIXES.forEach((pre) => { try { st.delete(pre + id); } catch (e) {} });
+                });
+              }
+            } catch (e) {}
+          };
+        } catch (e) {}
+      }
     }
   } catch (e) { /* ignore */ }
 
@@ -121,7 +140,6 @@
       if (localStorage.getItem(INST_PREFIX + id) === '1') return true;
     } catch (e) {}
     if (getCookie(INST_PREFIX + id) === '1') return true;
-    // iOS standalone when launched directly inside that game
     if (id === currentAppId && window.navigator.standalone === true && !isInAppWebView()) return true;
     return false;
   }
@@ -145,21 +163,9 @@
     try { sessionStorage.setItem(PWA_SESS_KEY + '_' + currentAppId, '1'); } catch (e) {}
   });
 
-  // Sync installed related webapps if Chrome exposes navigator.getInstalledRelatedApps()
   async function syncRelatedApps() {
-    try {
-      if (navigator.getInstalledRelatedApps) {
-        const apps = await navigator.getInstalledRelatedApps();
-        if (Array.isArray(apps)) {
-          apps.forEach((a) => {
-            if (a && a.url) {
-              const id = detectScopeFromUrl(a.url);
-              if (id) markInstalled(id);
-            }
-          });
-        }
-      }
-    } catch (e) { /* ignore */ }
+    // Unified Games PWA mode: do not let old standalone shortcuts/apps auto-unlock games
+    return;
   }
 
   const isDevBypass = () => {
