@@ -59,7 +59,10 @@ const sfx = (() => {
     resume() { if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); },
     hit(c) { tone(520 + Math.min(c, 20) * 35, 'triangle', 0.14, 0.25); },
     perfect(c) { tone(880 + Math.min(c, 20) * 35, 'sine', 0.2, 0.3); tone(1320, 'square', 0.1, 0.1, 1760); },
-    miss() { noise(0.35, 0.4); tone(160, 'sawtooth', 0.6, 0.35, 30); }
+    miss() {
+      tone(340, 'sine', 0.32, 0.16, 150);
+      tone(220, 'triangle', 0.26, 0.09, 105);
+    }
   };
 })();
 
@@ -108,7 +111,7 @@ let ang = -Math.PI / 2, dir = 1, speed = 2.6, tgt = 0.6, hw = 0.55;
 let score = 0, combo = 0, maxCombo = 0, perfects = 0;
 let best = parseInt(store.get('np_best', '0'), 10) || 0;
 let bestAtStart = best;
-let entered = false, shake = 0, flash = 0, popText = '', popT = 0, last = 0;
+let shake = 0, flash = 0, popText = '', popT = 0, last = 0;
 let parts = [];
 let overTimer = 0;
 
@@ -118,7 +121,7 @@ function newTarget() { tgt = (ang + dir * (1.3 + Math.random() * 1.8)) % TAU; }
 function resetRun() {
   ang = -Math.PI / 2; dir = 1; speed = 2.6; hw = 0.55;
   score = 0; combo = 0; maxCombo = 0; perfects = 0;
-  entered = false; parts = []; popText = ''; popT = 0; shake = 0; flash = 0;
+  parts = []; popText = ''; popT = 0; shake = 0; flash = 0;
   tgt = ang + 1.8;
   bestAtStart = best;
   updateHud();
@@ -252,7 +255,6 @@ function judge() {
     dir *= -1;
     speed = Math.min(7.2, speed + 0.12);
     hw = Math.max(0.13, hw * 0.96);
-    entered = false;
     newTarget();
     updateHud();
     if (navigator.vibrate) try { navigator.vibrate(perfect ? 18 : 8); } catch (e) {}
@@ -375,9 +377,6 @@ window.addEventListener('pagehide', pauseGame);
 function update(dt) {
   if (state === 'play') {
     ang = (ang + dir * speed * dt) % TAU;
-    const inZone = adist(ang, tgt) <= hw;
-    if (inZone) entered = true;
-    else if (entered) triggerGameOver();
   }
   for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.985; p.vy *= 0.985; p.l -= dt * 1.4; }
   parts = parts.filter((p) => p.l > 0);
