@@ -1,54 +1,208 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#05060f">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Neon Pulse</title>
+<meta name="description" content="Bitta bosish. Bitta imkoniyat. Sof reaksiya.">
+<meta name="theme-color" content="#07070D">
+<meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Neon Pulse">
-<title>NEON PULSE</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./assets/tailwind.css">
 <link rel="stylesheet" href="./style.css">
 </head>
-<body>
+<body class="bg-[#07070D] text-[#EEF0FF] antialiased overflow-hidden select-none">
+<canvas id="bg3d" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 
-<div id="gate">
-  <div class="stage">
-    <div id="card">
-      <div class="emblem"><i></i><i></i><i></i><b></b></div>
-      <h1>NEON <span>PULSE</span></h1>
-      <p class="tag">One tap. One chance. Pure reflex.</p>
-      <ul>
-        <li><b>The idea:</b> a neon dot orbits the ring. Tap when it hits the magenta zone.</li>
-        <li><b>Every hit</b> flips the spin, speeds it up and shrinks the zone.</li>
-        <li><b>PERFECT taps</b> build combos and multiply your score.</li>
-        <li><b>Miss once</b> and it's over. You'll want one more try.</li>
-      </ul>
-      <button id="install">INSTALL APP / YUKLAB OLISH</button>
-      <p id="hint" hidden>Open your browser menu and choose “Install app” / “Add to Home screen”.</p>
-      <div id="ios" hidden>
-        <div class="arrow">⬇</div>
-        <p>Tap <b>Share</b> <span class="sh">⎋</span> then <b>“Add to Home Screen”</b></p>
+<div id="app" class="relative z-10 mx-auto w-full max-w-[560px] overflow-hidden">
+  <canvas id="game" class="absolute inset-0 w-full h-full block touch-none z-[1]" aria-label="Neon Pulse"></canvas>
+
+  <!-- Playing HUD Top Bar -->
+  <header id="hud" class="absolute top-0 left-0 right-0 z-[5] flex items-center justify-between px-4 pt-[max(12px,env(safe-area-inset-top))] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="text-left">
+      <div class="text-[11px] uppercase tracking-wider text-[#8E92B8]" data-i18n="best">Rekord</div>
+      <div class="text-xl font-black tabular-nums text-cyan-300" id="hudBest">0</div>
+    </div>
+    <div class="online-pill" data-online-pill aria-live="polite">
+      <span class="online-dot"></span>
+      <span class="online-txt" data-online-text>...</span>
+    </div>
+    <div class="text-right">
+      <div class="text-[11px] uppercase tracking-wider text-[#8E92B8]" data-i18n="np.combo">Kombo</div>
+      <div class="text-xl font-black tabular-nums text-pink-400" id="hudCombo">x1</div>
+    </div>
+  </header>
+
+  <div id="tapPrompt" class="pointer-events-none absolute left-0 right-0 bottom-20 z-[5] text-center opacity-0 transition-opacity">
+    <span class="inline-block px-4 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-sm font-extrabold tracking-wide animate-pulse" id="tapPromptTxt" data-i18n="np.tapStart">BOSHLASH UCHUN BOSING</span>
+  </div>
+
+  <!-- Menyu -->
+  <section id="menu" class="screen show z-10">
+    <div class="flex flex-col justify-between w-full max-w-[420px] h-full mx-auto gap-2">
+      <!-- Top Row -->
+      <div class="flex items-center justify-between gap-2 shrink-0 pt-1">
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+        </div>
+        <div class="online-pill" data-online-pill aria-live="polite">
+          <span class="online-dot"></span>
+          <span class="online-txt" data-online-text>...</span>
+        </div>
+        <button type="button" class="icon-btn sound-btn shrink-0" data-sound aria-label="Ovozni yoqish yoki o'chirish">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Center: 3D Emblem Card + Rules -->
+      <div class="flex-1 min-h-0 flex flex-col justify-center gap-2.5 overflow-y-auto no-scrollbar py-1">
+        <div class="stage" id="stage">
+          <div class="card3d" id="card3d">
+            <div class="emblem3d" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+            <h1 class="text-3xl font-black tracking-wide leading-none">NEON <span class="text-cyan-300">PULSE</span></h1>
+            <p class="text-xs font-bold text-pink-300 mt-1" data-i18n="np.tagline">Bitta bosish. Bitta imkoniyat. Sof reaksiya.</p>
+          </div>
+        </div>
+
+        <ol class="rules bg-[#0E0E1C]/65 border border-indigo-400/20 rounded-2xl px-4 py-2.5 pl-8 backdrop-blur-md">
+          <li data-i18n="np.rule1">Neon nuqta halqa bo'ylab aylanadi — pushti zonaga kirganda bosing.</li>
+          <li data-i18n="np.rule2">Har bir urish yo'nalishni teskari buradi, tezlashtiradi va zonani kichraytiradi.</li>
+          <li data-i18n="np.rule3">Oq chiziqda PERFECT chiqadi va kombo ochko beradi!</li>
+        </ol>
+
+        <div class="flex items-center justify-center gap-3 text-sm">
+          <div class="menu-best"><span data-i18n="menu.best">Rekord:</span> <b id="menuBest">0</b></div>
+          <span id="menuDemoBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border border-cyan-400/40 bg-cyan-500/10 text-cyan-300"></span>
+        </div>
+
+        <div id="menuLockedBox" hidden class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-center backdrop-blur-md">
+          <p class="text-sm font-bold text-amber-300" data-i18n="demo.endedTitle">1 martalik bepul demo tugadi</p>
+          <p class="text-xs text-slate-300 mt-1" data-i18n="demo.endedDesc">Cheksiz va internetsiz o'ynash uchun ilovani yuklab oling.</p>
+        </div>
+      </div>
+
+      <!-- Bottom Thumb Zone -->
+      <div class="actions shrink-0 flex flex-col gap-2 pt-1" data-snow-ledge>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="btnHub" class="btn text border border-white/10 bg-white/5" href="https://bayturganovvv.github.io/games/" data-i18n="btn.hub">Barcha o'yinlar</a>
+          <button type="button" id="btnInstall" class="btn ghost" hidden data-i18n="btn.install">Ilovani o'rnatish</button>
+        </div>
+        <button type="button" id="btnPlay" class="btn primary" data-i18n="btn.play">O'ynash</button>
+        <button type="button" id="btnMenuInstallBig" hidden class="btn install-cta" data-i18n="demo.btnInstallNow">Yuklab olish / O'rnatish</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div id="prog" class="overlay" hidden>
-    <div class="ring" id="bar" style="--p:0"><span id="pct">0%</span></div>
-    <p id="pmsg">Downloading Assets...</p>
-  </div>
+  <!-- O'yin tugadi -->
+  <section id="over" class="screen z-10">
+    <div class="flex flex-col justify-between w-full max-w-[420px] h-full mx-auto gap-2">
+      <div class="flex items-center justify-between gap-2 shrink-0 pt-1">
+        <div class="online-pill" data-online-pill aria-live="polite">
+          <span class="online-dot"></span>
+          <span class="online-txt" data-online-text>...</span>
+        </div>
+        <button type="button" class="icon-btn sound-btn shrink-0" data-sound aria-label="Ovozni yoqish yoki o'chirish">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg>
+        </button>
+      </div>
 
-  <div id="done" class="overlay" hidden>
-    <h2>Installed!</h2>
-    <p>Open <b>Neon Pulse</b> from your Home Screen</p>
-  </div>
+      <div class="flex-1 min-h-0 flex flex-col justify-center text-center gap-2 py-1">
+        <div class="over-kicker" id="overKicker" data-i18n="over.kicker">O'yin tugadi</div>
+        <div class="over-score" id="overScore">0</div>
+        <div class="over-label" data-i18n="np.scoreLbl">ball to'plandi</div>
+        <div class="over-stats">
+          <div><b id="overBest">0</b><span data-i18n="best">Rekord</span></div>
+          <div><b id="overCombo">0</b><span data-i18n="np.maxCombo">Maks kombo</span></div>
+          <div><b id="overPerfect">0</b><span data-i18n="over.perfect">Perfect</span></div>
+        </div>
+
+        <div id="overLockedBox" hidden class="mt-2 rounded-2xl border border-amber-400/45 bg-amber-500/12 px-4 py-3 text-center backdrop-blur-md">
+          <p class="text-sm font-extrabold text-amber-300" data-i18n="demo.endedTitle">1 martalik bepul demo tugadi</p>
+          <p class="text-xs text-slate-200 mt-1" data-i18n="demo.endedDesc">Cheksiz va internetsiz o'ynash uchun ilovani yuklab oling.</p>
+        </div>
+      </div>
+
+      <!-- Bottom Thumb Zone (1-thumb quick replay!) -->
+      <div class="actions shrink-0 flex flex-col gap-2 pt-1" data-snow-ledge>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnMenu" class="btn text border border-white/10 bg-white/5" data-i18n="btn.menu">Menyu</button>
+          <button type="button" id="btnShare" class="btn secondary" data-i18n="btn.share">Do'stlarni chorlash</button>
+        </div>
+        <a id="btnOverHub" class="btn text border border-white/10 bg-white/5" hidden href="https://bayturganovvv.github.io/games/" data-i18n="btn.hub">Barcha o'yinlar</a>
+        <button type="button" id="btnRestart" class="btn primary" data-i18n="btn.restart">Qayta urinish</button>
+        <button type="button" id="btnOverInstallBig" hidden class="btn install-cta" data-i18n="demo.btnInstallNow">Yuklab olish / O'rnatish</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pauza -->
+  <section id="pause" class="screen z-20">
+    <div class="panel small-panel">
+      <h2 data-i18n="pause.title">Pauza</h2>
+      <p data-i18n="pause.text">O'yin to'xtatildi. Davom etish uchun bosing.</p>
+      <button type="button" id="btnResume" class="btn primary" data-i18n="btn.resume">Davom etish</button>
+    </div>
+  </section>
+
+  <!-- O'rnatish: progress -->
+  <section id="installProg" class="screen z-30">
+    <div class="panel small-panel">
+      <h2 id="barTitle" data-i18n="bar.load">Engine yuklanmoqda...</h2>
+      <div class="bar3d"><i id="barFill"></i></div>
+    </div>
+  </section>
+
+  <!-- Native Dialogs -->
+  <dialog id="iosGuide" closedby="any" aria-labelledby="iosGuideTitle" class="neon-dialog">
+    <div class="panel small-panel">
+      <h2 id="iosGuideTitle" data-i18n="ios.title">iPhone'ga o'rnatish</h2>
+      <ol class="steps">
+        <li>
+          <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+          <span data-i18n-html="ios.s1">Safari pastidagi <b>Ulashish</b> tugmasini bosing</span>
+        </li>
+        <li data-i18n-html="ios.s2">Ro'yxatdan <b>Add to Home Screen</b> ni tanlang</li>
+        <li data-i18n-html="ios.s3">Yuqoridagi <b>Add</b> tugmasini bosing</li>
+      </ol>
+      <div class="arrow-down" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></svg>
+      </div>
+      <button type="button" id="btnIosOk" class="btn primary" data-i18n="btn.ios">Tushundim</button>
+    </div>
+  </dialog>
+
+  <dialog id="manualGuide" closedby="any" aria-labelledby="manualGuideTitle" class="neon-dialog">
+    <div class="panel small-panel">
+      <h2 id="manualGuideTitle" data-i18n="manual.title">Ilovani o'rnatish</h2>
+      <p data-i18n="manual.desc">Brauzer menyusidan «Ilovani o'rnatish» yoki «Bosh ekranga qo'shish» ni tanlang.</p>
+      <button type="button" id="btnManualOk" class="btn primary" data-i18n="btn.ios">Tushundim</button>
+    </div>
+  </dialog>
+
+  <section id="installed" class="screen z-30">
+    <div class="panel small-panel">
+      <h2 data-i18n="inst.title">O'rnatildi!</h2>
+      <p data-i18n="inst.textGame">Endi bosh ekrandagi ilova ikonkasidan oching: u butun ekranda va internetsiz ishlaydi. Barcha o'yinlar shu yerda.</p>
+      <button type="button" id="btnInstalledOk" class="btn primary" data-i18n="btn.ok">Yaxshi</button>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<div id="game-root"></div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;color:#fff;font:16px sans-serif">O'yin uchun JavaScript yoqilgan bo'lishi kerak.</p></noscript>
+<script src="./assets/bg3d.js"></script>
+<script src="./assets/snow.js"></script>
+<script src="./assets/presence.js"></script>
+<script src="./assets/demo-gate.js"></script>
+<script src="./assets/install-ui.js"></script>
+<script src="./i18n.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
